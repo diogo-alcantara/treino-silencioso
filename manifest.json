@@ -1,0 +1,18 @@
+{
+  "id": "/treino-silencioso/",
+  "name": "Treino Silencioso",
+  "short_name": "Treino Silencioso",
+  "description": "Treino cardiovascular silencioso com cronômetro, narração e checklist.",
+  "lang": "pt-BR",
+  "start_url": "/treino-silencioso/",
+  "scope": "/treino-silencioso/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
