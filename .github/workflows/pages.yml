@@ -24,6 +24,8 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Generate PWA icons
+        run: python3 generate_icons.py
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
