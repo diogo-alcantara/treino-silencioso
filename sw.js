@@ -1,8 +1,10 @@
-const CACHE_NAME = "treino-silencioso-v2";
+const CACHE_NAME = "treino-silencioso-v3";
 const APP_SHELL = [
   "/treino-silencioso/",
   "/treino-silencioso/index.html",
   "/treino-silencioso/manifest.json",
+  "/treino-silencioso/cloud.js",
+  "/treino-silencioso/firebase-config.js",
   "/treino-silencioso/icons/icon-192.png",
   "/treino-silencioso/icons/icon-512.png"
 ];
@@ -11,9 +13,7 @@ self.addEventListener("install", event => {
   self.skipWaiting();
 });
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
-  );
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))));
   self.clients.claim();
 });
 self.addEventListener("fetch", event => {
