@@ -62,7 +62,7 @@ async function releaseScreenWakeLock(){if(wakeLock){const lock=wakeLock;wakeLock
 function start(){if(!started){build();started=true}if(running||step>=seq.length)return;running=true;startBtn.textContent='Continuar';requestScreenWakeLock();show()}
 function pause(){running=false;clearInterval(timer);clearTimeout(timer);releaseScreenWakeLock()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)requestScreenWakeLock()});
-function finish(){if(!intensifierAsked){askIntensifier();return}pause();activeExercise=null;activeIntensifier=-1;render();phase.textContent='Treino concluído!';clock.textContent='00:00';current.textContent='Ótimo trabalho. O checklist foi atualizado.';bar.style.width='100%';startBtn.textContent='Concluído'}
+function finish(){if(!intensifierAsked){askIntensifier();return}pause();if(intensifierMode&&intensifierChecks.every(Boolean))window.dispatchEvent(new CustomEvent('intensifier-completed'));activeExercise=null;activeIntensifier=-1;render();phase.textContent='Treino concluído!';clock.textContent='00:00';current.textContent='Ótimo trabalho. O checklist foi atualizado.';bar.style.width='100%';startBtn.textContent='Concluído'}
 startBtn.addEventListener('click',start);document.getElementById('pause').addEventListener('click',pause);
 document.getElementById('skip').addEventListener('click',()=>{if(!started){build();started=true;pause()}step++;if(step>=seq.length)finish();else show()});
 document.getElementById('intensifierYes').addEventListener('click',()=>{document.getElementById('intensifierPrompt').hidden=true;window.dispatchEvent(new CustomEvent('intensifier-started'));buildIntensifier();running=true;startBtn.textContent='Continuar';requestScreenWakeLock();show()});
