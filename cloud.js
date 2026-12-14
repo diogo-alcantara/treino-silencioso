@@ -18,7 +18,7 @@ function renderCalendar(){
   const root=$("workoutCalendar");root.innerHTML="";
   ["D","S","T","Q","Q","S","S"].forEach(d=>{const e=document.createElement("div");e.className="calendar-weekday";e.textContent=d;root.append(e)});
   for(let i=0;i<first;i++){const e=document.createElement("div");root.append(e)}
-  for(let day=1;day<=count;day++){const date=localDate(new Date(year,month,day)),e=document.createElement("div");e.className="calendar-day"+(trained.has(date)?" trained":"")+(date===localDate()?" today":"");e.textContent=day;if(trained.has(date))e.title="Treino concluído";root.append(e)}
+  for(let day=1;day<=count;day++){const date=localDate(new Date(year,month,day)),e=document.createElement("div");e.className="calendar-day"+(trained.has(date)?" trained":"")+(date===localDate()?" today":"");const number=document.createElement("span");number.className="calendar-day-number";number.textContent=day;e.append(number);if(intensified.has(date)){const fire=document.createElement("span");fire.className="calendar-fire";fire.textContent="🔥";fire.setAttribute("aria-label","Intensificador final concluído");e.append(fire)}if(intensified.has(date))e.title="Treino e intensificador final concluídos";else if(trained.has(date))e.title="Treino concluído";root.append(e)}
   $("calendarHint").textContent=workouts.filter(w=>w.date.startsWith(year+"-"+String(month+1).padStart(2,"0"))).length+" treino(s) concluído(s) neste mês.";
 }
 function renderStats(){const dates=workouts.map(w=>w.date),streak=calcStreak(dates);$("currentStreak").textContent=streak.current+" dias";$("bestStreak").textContent=streak.best+" dias";$("totalWorkouts").textContent=workouts.length;renderCalendar()}
