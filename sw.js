@@ -1,4 +1,4 @@
-const CACHE_NAME = "treino-silencioso-v1";
+const CACHE_NAME = "treino-silencioso-v2";
 const APP_SHELL = [
   "/treino-silencioso/",
   "/treino-silencioso/index.html",
@@ -17,14 +17,17 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-      if (response.ok && new URL(event.request.url).origin === self.location.origin) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-      }
+  if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
+  const isPage = event.request.mode === "navigate" || new URL(event.request.url).pathname.endsWith("/index.html");
+  if (isPage) {
+    event.respondWith(fetch(event.request).then(response => {
+      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(event.request, response.clone()));
       return response;
-    }))
-  );
+    }).catch(() => caches.match(event.request).then(cached => cached || caches.match("/treino-silencioso/"))));
+    return;
+  }
+  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+    if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(event.request, response.clone()));
+    return response;
+  })));
 });
