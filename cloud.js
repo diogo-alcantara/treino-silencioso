@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const configured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("COLE_") && firebaseConfig.projectId && firebaseConfig.projectId !== "SEU-PROJETO";
 let auth=null, db=null, user=null, workouts=[], viewDate=new Date();
 
-function status(message){$("authStatus").textContent=message}
+function status(message){const el=$("authStatus");if(el)el.textContent=message;console.info("[Treino Silencioso]",message)}
 function localDate(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+day}
 function parseDate(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
 function dateDiff(a,b){return Math.round((parseDate(b)-parseDate(a))/86400000)}
@@ -37,9 +37,24 @@ async function saveWorkout(date,extra={}){
   }catch(e){console.error(e);status("Não foi possível salvar o treino. Verifique as regras do Firestore e sua conexão.")}
 }
 $("googleLogin").addEventListener("click",async()=>{
-  if(!auth)return;
-  try{await signInWithPopup(auth,new GoogleAuthProvider())}
-  catch(e){if(e.code==="auth/popup-blocked"||e.code==="auth/popup-closed-by-user")await signInWithRedirect(auth,new GoogleAuthProvider());else status("Falha no login Google: "+e.message)}
+  if(!auth){status("Autenticação ainda está inicializando. Atualize a página e tente novamente.");return}
+  const provider=new GoogleAuthProvider();
+  provider.setCustomParameters({prompt:"select_account"});
+  $("googleLogin").disabled=true;
+  status("Abrindo autenticação Google…");
+  try{
+    const isStandalone=window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;
+    const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if(isStandalone||isMobile){
+      await signInWithRedirect(auth,provider);
+    }else{
+      await signInWithPopup(auth,provider);
+    }
+  }catch(e){
+    console.error("Google sign-in error",e);
+    $("googleLogin").disabled=false;
+    status("Falha no login Google ("+(e.code||"erro")+"): "+e.message);
+  }
 });
 $("googleLogout").addEventListener("click",()=>signOut(auth));
 $("prevMonth").addEventListener("click",()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);renderCalendar()});
@@ -52,13 +67,22 @@ if(!configured){
   $("googleLogin").disabled=true;$("googleLogin").textContent="Login aguardando configuração";
   $("calendarHint").textContent="O calendário será preenchido após conectar o Firebase.";
 }else{
-  const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
-  getRedirectResult(auth).catch(e=>status("Não foi possível concluir o login: "+e.message));
-  onAuthStateChanged(auth,async u=>{
-    user=u;$("googleLogin").hidden=!!u;$("googleLogout").hidden=!u;
-    $("profileInfo").textContent=u?"Conectado como "+(u.displayName||u.email):"";
-    if(u){status("Conta Google conectada. Carregando histórico…");try{await refresh();status("Histórico sincronizado.")}catch(e){status("Erro ao carregar histórico. Verifique as regras do Firestore.");console.error(e)}}
-    else{workouts=[];renderStats();status("Entre com sua Conta Google para sincronizar seus treinos.")}
-  });
+  try{
+    const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+    status("Firebase inicializado. Preparando login Google…");
+    getRedirectResult(auth).then(result=>{
+      if(result?.user)status("Login Google concluído. Carregando histórico…");
+    }).catch(e=>{console.error("Redirect result error",e);status("Erro ao retornar do Google ("+(e.code||"erro")+"): "+e.message)});
+    onAuthStateChanged(auth,async u=>{
+      user=u;$("googleLogin").hidden=!!u;$("googleLogin").disabled=false;$("googleLogout").hidden=!u;
+      $("profileInfo").textContent=u?"Conectado como "+(u.displayName||u.email):"";
+      if(u){status("Conta Google conectada. Carregando histórico…");try{await refresh();status("Histórico sincronizado.")}catch(e){status("Erro ao carregar histórico ("+(e.code||"erro")+"). Verifique as regras do Firestore.");console.error(e)}}
+      else{workouts=[];renderStats();status("Entre com sua Conta Google para sincronizar seus treinos.")}
+    });
+  }catch(e){
+    console.error("Firebase initialization error",e);
+    $("googleLogin").disabled=true;
+    status("Erro ao inicializar Firebase ("+(e.code||"erro")+"): "+e.message);
+  }
 }
 renderStats();
