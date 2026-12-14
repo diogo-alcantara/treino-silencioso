@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, doc, setDoc, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -41,19 +41,34 @@ $("googleLogin").addEventListener("click",async()=>{
   const provider=new GoogleAuthProvider();
   provider.setCustomParameters({prompt:"select_account"});
   $("googleLogin").disabled=true;
-  status("Abrindo autenticação Google…");
+  status("Preparando login Google…");
   try{
-    const isStandalone=window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;
-    const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if(isStandalone||isMobile){
-      await signInWithRedirect(auth,provider);
-    }else{
-      await signInWithPopup(auth,provider);
+    await setPersistence(auth,browserLocalPersistence);
+    status("Abrindo a janela segura do Google…");
+    const result=await signInWithPopup(auth,provider);
+    if(result?.user){
+      user=result.user;
+      $("googleLogin").hidden=true;
+      $("googleLogout").hidden=false;
+      $("profileInfo").textContent="Conectado como "+(user.displayName||user.email);
+      status("Login Google concluído. Carregando histórico…");
+      await refresh();
+      status("Conta conectada e histórico sincronizado.");
     }
   }catch(e){
     console.error("Google sign-in error",e);
     $("googleLogin").disabled=false;
-    status("Falha no login Google ("+(e.code||"erro")+"): "+e.message);
+    if(e.code==="auth/popup-blocked"){
+      status("O navegador bloqueou a janela de login. Tentando redirecionamento…");
+      try{await signInWithRedirect(auth,provider)}catch(redirectError){
+        console.error("Google redirect error",redirectError);
+        status("Falha no login ("+(redirectError.code||"erro")+"): "+redirectError.message);
+      }
+    }else if(e.code==="auth/popup-closed-by-user"){
+      status("A janela de login foi fechada antes da conclusão. Toque em Entrar com Google para tentar novamente.");
+    }else{
+      status("Falha no login Google ("+(e.code||"erro")+"): "+e.message);
+    }
   }
 });
 $("googleLogout").addEventListener("click",()=>signOut(auth));
