@@ -70,4 +70,6 @@ document.getElementById('intensifierNo').addEventListener('click',()=>{document.
 document.getElementById('reset').addEventListener('click',()=>{pause();document.getElementById('intensifierPrompt').hidden=true;if('speechSynthesis'in window)window.speechSynthesis.cancel();started=false;step=0;left=40;activeExercise=null;activeIntensifier=-1;intensifierAsked=false;intensifierMode=false;mainWorkoutSaved=false;intensifierChecks.fill(false);phase.textContent='Pronto para começar';clock.textContent='00:40';current.textContent='Toque em iniciar quando estiver preparado.';bar.style.width='0%';startBtn.textContent='Iniciar treino';render()});render();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(error=>console.warn('Falha ao registrar Service Worker:',error)))}
 
-</script></body></html>
+</script>
+<script type="module" src="cloud.js"></script>
+</body></html>
