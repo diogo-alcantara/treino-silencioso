@@ -1,4 +1,4 @@
-const CACHE_NAME = "treino-silencioso-v3";
+const CACHE_NAME = "treino-silencioso-v4";
 const APP_SHELL = [
   "/treino-silencioso/",
   "/treino-silencioso/index.html",
