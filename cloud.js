@@ -13,7 +13,7 @@ function parseDate(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m
 function dateDiff(a,b){return Math.round((parseDate(b)-parseDate(a))/86400000)}
 function calcStreak(dates){const set=new Set(dates);if(!dates.length)return {current:0,best:0};const today=localDate(),last=[...dates].sort().at(-1);let current=0;if(last===today||dateDiff(last,today)===1){let cursor=last;while(set.has(cursor)){current++;const d=parseDate(cursor);d.setDate(d.getDate()-1);cursor=localDate(d)}}let best=0;for(const date of [...set].sort()){const prev=parseDate(date);prev.setDate(prev.getDate()-1);if(!set.has(localDate(prev))){let n=0,cursor=date;while(set.has(cursor)){n++;const d=parseDate(cursor);d.setDate(d.getDate()+1);cursor=localDate(d)}best=Math.max(best,n)}}return {current,best}}
 function renderCalendar(){
-  const year=viewDate.getFullYear(),month=viewDate.getMonth(),first=new Date(year,month,1).getDay(),count=new Date(year,month+1,0).getDate(),trained=new Set(workouts.map(w=>w.date));
+  const year=viewDate.getFullYear(),month=viewDate.getMonth(),first=new Date(year,month,1).getDay(),count=new Date(year,month+1,0).getDate(),trained=new Set(workouts.map(w=>w.date)),intensified=new Set(workouts.filter(w=>w.intensifierCompleted===true).map(w=>w.date));
   $("calendarTitle").textContent=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(viewDate);
   const root=$("workoutCalendar");root.innerHTML="";
   ["D","S","T","Q","Q","S","S"].forEach(d=>{const e=document.createElement("div");e.className="calendar-weekday";e.textContent=d;root.append(e)});
